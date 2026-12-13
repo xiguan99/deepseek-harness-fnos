@@ -157,7 +157,7 @@ cp "${BUILD}/bin/deepseek.harness" "${STAGE}/app/bin/deepseek.harness"
 cp "${TAR}" "${STAGE}/app/deepseek-harness.tar.gz"
 echo "${RT_VER}" > "${STAGE}/app/.version"
 # 只保留 x86 的 skill 二进制（ARM 版不在本包范围内）
-rm -f "${STAGE}/app/bin/skill/bin/trim-cli-linux-arm64"
+rm -f "${STAGE}/app/bin/skill/bin/"*arm64*
 # manifest 版本以 VERSION 为准
 sed -i "s/^version.*=.*/version               = ${APP_VER}/" "${STAGE}/manifest"
 

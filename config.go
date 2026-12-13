@@ -310,11 +310,22 @@ func SaveConfig(cfg Config) error {
 
 // ApplyBuiltinSkillConfig 同步或切换内置飞牛官方技能文件
 func ApplyBuiltinSkillConfig() {
-	skillSrc := filepath.Join(globalAppDest, "bin", "skill")
-	if _, err := os.Stat(skillSrc); err != nil {
-		skillSrc = "fnpack/app/bin/skill"
+	// TRIM_APPDEST 在飞牛上指向 /var/apps/<app>（其 target 为软链），
+	// 而 fpk 资源实际落在 @appcenter/<app>/bin/skill。两处都要探测，
+	// 否则升级后技能不会自动部署（2026-12-13 trim-cli 丢失事故）。
+	skillSrc := ""
+	for _, cand := range []string{
+		filepath.Join(globalAppDest, "bin", "skill"),
+		filepath.Join(globalAppDest, "target", "bin", "skill"),
+		"fnpack/app/bin/skill",
+	} {
+		if st, err := os.Stat(cand); err == nil && st.IsDir() {
+			skillSrc = cand
+			break
+		}
 	}
-	if _, err := os.Stat(skillSrc); err != nil {
+	if skillSrc == "" {
+		LogInfo("[技能] 未找到内置技能源目录，跳过自动部署")
 		return
 	}
 
