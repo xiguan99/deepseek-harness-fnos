@@ -457,6 +457,7 @@ func startLocked() error {
 	// 每次拉起本体前，先把 profile 里钉死的核心插件版本对齐到随包运行时版本。
 	// 否则核心升级后旧版插件会被运行时以 incompatible 整套禁用（"插件全灭"）。
 	alignProfilePlugins()
+	downgradeWorkspaceStorageIfNeeded()
 
 	cfg := GetConfig()
 	port := cfg.GetServerPort()
